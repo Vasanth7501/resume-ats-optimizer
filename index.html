@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume ATS Optimizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+  <!-- ── Animated background grid ── -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <!-- ── Header ── -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">ATS<strong>Optimizer</strong></span>
+      </div>
+      <div class="header-badge">Powered by GPT-4o</div>
+    </div>
+  </header>
+
+  <!-- ── Hero ── -->
+  <section class="hero">
+    <div class="hero-label">ATS Resume Intelligence</div>
+    <h1 class="hero-title">
+      Get Past the<br />
+      <span class="hero-accent">Robot Screener.</span>
+    </h1>
+    <p class="hero-subtitle">
+      Upload your resume, paste the job description — get an instant ATS compatibility score, missing keywords, and a rewritten resume that gets noticed.
+    </p>
+  </section>
+
+  <!-- ── Main Form ── -->
+  <main class="main-container">
+    <form id="analyzeForm" enctype="multipart/form-data">
+
+      <!-- Left panel: Inputs -->
+      <div class="input-panel">
+
+        <!-- Resume Upload -->
+        <div class="form-group">
+          <label class="form-label">
+            <span class="label-num">01</span>
+            Upload Your Resume
+          </label>
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="resumeFile" name="resume" accept=".pdf,.docx" hidden />
+            <div class="upload-icon">📄</div>
+            <div class="upload-text">Drop PDF or DOCX here</div>
+            <div class="upload-sub">or <span class="upload-link" onclick="document.getElementById('resumeFile').click()">browse files</span></div>
+            <div class="upload-filename" id="uploadFilename"></div>
+          </div>
+        </div>
+
+        <!-- Job Description -->
+        <div class="form-group">
+          <label class="form-label" for="jobDesc">
+            <span class="label-num">02</span>
+            Paste Job Description
+          </label>
+          <textarea
+            id="jobDesc"
+            name="job_description"
+            class="jd-textarea"
+            placeholder="Paste the full job description here — include responsibilities, required skills, qualifications, and any keywords you see..."
+            rows="12"
+          ></textarea>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" class="analyze-btn" id="analyzeBtn">
+          <span class="btn-text">Analyze Resume</span>
+          <span class="btn-arrow">→</span>
+        </button>
+
+        <!-- Error message area -->
+        <div class="error-box" id="errorBox" style="display:none;"></div>
+
+      </div>
+
+      <!-- Right panel: Results -->
+      <div class="results-panel" id="resultsPanel">
+
+        <!-- Initial placeholder -->
+        <div class="results-placeholder" id="resultsPlaceholder">
+          <div class="placeholder-icon">◎</div>
+          <div class="placeholder-text">Your analysis will appear here</div>
+          <div class="placeholder-sub">Upload a resume and paste a job description to get started</div>
+        </div>
+
+        <!-- Loading state -->
+        <div class="loading-state" id="loadingState" style="display:none;">
+          <div class="loading-spinner"></div>
+          <div class="loading-steps" id="loadingSteps">
+            <div class="loading-step active" data-step="1">Extracting resume text…</div>
+            <div class="loading-step" data-step="2">Parsing job requirements…</div>
+            <div class="loading-step" data-step="3">Running ATS analysis…</div>
+            <div class="loading-step" data-step="4">Rewriting resume…</div>
+          </div>
+        </div>
+
+        <!-- Actual results (hidden until analysis complete) -->
+        <div id="resultsContent" style="display:none;">
+
+          <!-- ATS Score Card -->
+          <div class="result-card score-card">
+            <div class="card-label">ATS Compatibility Score</div>
+            <div class="score-display">
+              <svg class="score-ring" viewBox="0 0 120 120">
+                <circle class="ring-bg" cx="60" cy="60" r="50" />
+                <circle class="ring-fill" id="scoreRing" cx="60" cy="60" r="50"
+                  stroke-dasharray="314" stroke-dashoffset="314" />
+              </svg>
+              <div class="score-number" id="scoreNumber">0%</div>
+            </div>
+            <div class="score-label" id="scoreLabel">–</div>
+          </div>
+
+          <!-- Keywords Section -->
+          <div class="result-card keywords-card">
+            <div class="keywords-split">
+
+              <div class="keywords-col">
+                <div class="card-label found-label">✓ Matching Keywords</div>
+                <div class="keyword-list" id="matchingKeywords"></div>
+              </div>
+
+              <div class="keywords-col">
+                <div class="card-label missing-label">✗ Missing Keywords</div>
+                <div class="keyword-list" id="missingKeywords"></div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Suggestions -->
+          <div class="result-card suggestions-card">
+            <div class="card-label">Improvement Suggestions</div>
+            <ol class="suggestions-list" id="suggestionsList"></ol>
+          </div>
+
+          <!-- Rewritten Resume -->
+          <div class="result-card rewrite-card">
+            <div class="rewrite-header">
+              <div class="card-label">✦ Rewritten Resume</div>
+              <button type="button" class="copy-btn" id="copyBtn" onclick="copyResume()">Copy</button>
+            </div>
+            <pre class="rewritten-resume" id="rewrittenResume"></pre>
+          </div>
+
+        </div>
+        <!-- /#resultsContent -->
+
+      </div>
+      <!-- /.results-panel -->
+
+    </form>
+  </main>
+
+  <!-- ── Footer ── -->
+  <footer class="site-footer">
+    <span>Resume ATS Optimizer · Built with Flask + GPT-4o</span>
+  </footer>
+
+  <script src="/static/js/main.js"></script>
+</body>
+</html>
